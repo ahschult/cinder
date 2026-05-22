@@ -1,0 +1,48 @@
+[package]
+name        = "cinder"
+version     = "0.1.0"
+edition     = "2024"
+rust-version = "1.85"
+license     = "MIT OR Apache-2.0"
+description = "Time series analysis for Rust — ACF, Kalman, ARIMA, GARCH, and more."
+repository  = "https://github.com/ahschult/cinder"
+keywords    = ["time-series", "kalman", "arima", "garch", "statistics"]
+categories  = ["science", "mathematics"]
+
+[dependencies]
+thiserror = "2"
+
+[dependencies.rustfft]
+version  = "6"
+optional = true
+
+[dependencies.argmin]
+version  = "0.10"
+optional = true
+
+[dependencies.polars]
+version  = "0.46"
+optional = true
+
+[dependencies.pyo3]
+version  = "0.23"
+optional = true
+
+[dev-dependencies]
+approx     = "0.5"
+csv        = "1"
+serde_json = "1"
+criterion  = { version = "0.5", features = ["html_reports"] }
+insta      = "1"
+
+[features]
+default  = []
+spectral = ["dep:rustfft"]
+fit      = ["dep:argmin"]
+polars   = ["dep:polars"]
+pyo3     = ["dep:pyo3"]
+
+# [[bench]]
+# name    = "throughput"
+# harness = false
+# Uncomment when benches/throughput.rs is added in Phase 8.

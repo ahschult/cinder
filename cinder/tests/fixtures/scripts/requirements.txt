@@ -1,0 +1,21 @@
+# Reference environment for cinder fixture generation.
+# Pin these exact versions to ensure reproductible reference outputs.
+# Python version used: 3.11.x
+#
+# To regenerate fixtures:
+#   python -m venv .venv
+#   source .venv/bin/activate
+#   pip install -r tests/fixtures/scripts/requirements.txt
+#   python tests/fixtures/scripts/generate_phase0.py
+#
+# IMPORTANT: do NOT upgrade these without re-generating ALL reference JSON files.
+# statsmodels has changed ADF lag-selection defaults and ARIMA backends across
+# versions; arch has changed GARCH initialization conventions. The reference
+# outputs are only valid for exactly the versions listed here.
+
+numpy==1.26.4
+scipy==1.12.0
+statsmodels==0.14.1
+arch==6.4.0
+astropy==6.0.1
+pandas==2.2.1

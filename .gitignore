@@ -1,0 +1,10 @@
+# Rust build artifacts
+cinder/target/
+
+# Cargo lock is omitted for library crates (included for binaries)
+cinder/Cargo.lock
+
+# Python fixture generation virtual env
+.venv/
+__pycache__/
+*.pyc
