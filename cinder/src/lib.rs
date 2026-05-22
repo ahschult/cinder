@@ -28,5 +28,6 @@
 
 mod error;
 mod internal;
+pub mod stats;
 
 pub use error::{CinderError, CinderWarning};
