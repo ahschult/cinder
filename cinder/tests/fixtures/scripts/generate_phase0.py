@@ -75,6 +75,11 @@ ap_ref = {
     "adf_statistic": adf_result[0],
     "adf_pvalue": adf_result[1],
     "adf_lags": adf_result[2],
+    "adf_critical_values": {
+        "1pct": adf_result[4]["1%"],
+        "5pct": adf_result[4]["5%"],
+        "10pct": adf_result[4]["10%"],
+    },
     "tolerance": {
         "acf": 1e-6,
         "pacf": 1e-6,
@@ -102,29 +107,58 @@ print("Written: sunspots.csv")
 
 acf_ss, acf_ss_ci = sm_acf(ss, nlags=lags, alpha=0.05)
 pacf_ss, pacf_ss_ci = sm_pacf(ss, nlags=lags, alpha=0.05)
+lb_ss = acorr_ljungbox(ss, lags=[10, 20], return_df=True)
 adf_ss = adfuller(ss, autolag="AIC")
+adf_ss_cv = adf_ss[4]  # dict: {'1%': ..., '5%': ..., '10%': ...}
 
 try:
-    kpss_ss = kpss(ss, regression="c", nlags="auto")
-    kpss_stat = kpss_ss[0]
-    kpss_pvalue = kpss_ss[1]
+    kpss_level = kpss(ss, regression="c", nlags="auto")
+    kpss_level_stat = kpss_level[0]
+    kpss_level_pvalue = kpss_level[1]
+    kpss_level_lags = kpss_level[2]
+    kpss_level_cv = kpss_level[3]
 except Exception as exc:
-    kpss_stat = None
-    kpss_pvalue = None
-    print(f"  KPSS failed: {exc}")
+    kpss_level_stat = kpss_level_pvalue = kpss_level_lags = kpss_level_cv = None
+    print(f"  KPSS Level failed: {exc}")
+
+try:
+    kpss_trend = kpss(ss, regression="ct", nlags="auto")
+    kpss_trend_stat = kpss_trend[0]
+    kpss_trend_pvalue = kpss_trend[1]
+    kpss_trend_lags = kpss_trend[2]
+    kpss_trend_cv = kpss_trend[3]
+except Exception as exc:
+    kpss_trend_stat = kpss_trend_pvalue = kpss_trend_lags = kpss_trend_cv = None
+    print(f"  KPSS Trend failed: {exc}")
 
 ss_ref = {
     "series": "sunspots",
     "n": len(ss),
     "acf": acf_ss[1:].tolist(),
     "pacf": pacf_ss[1:].tolist(),
+    "ljung_box_lags": [10, 20],
+    "ljung_box_q": lb_ss["lb_stat"].tolist(),
+    "ljung_box_p": lb_ss["lb_pvalue"].tolist(),
     "adf_statistic": adf_ss[0],
     "adf_pvalue": adf_ss[1],
     "adf_lags": adf_ss[2],
-    "kpss_statistic": kpss_stat,
-    "kpss_pvalue": kpss_pvalue,
+    "adf_critical_values": {
+        "1pct": adf_ss_cv["1%"],
+        "5pct": adf_ss_cv["5%"],
+        "10pct": adf_ss_cv["10%"],
+    },
+    "kpss_level_statistic": kpss_level_stat,
+    "kpss_level_pvalue": kpss_level_pvalue,
+    "kpss_level_lags": kpss_level_lags,
+    "kpss_level_critical_values": kpss_level_cv,
+    "kpss_trend_statistic": kpss_trend_stat,
+    "kpss_trend_pvalue": kpss_trend_pvalue,
+    "kpss_trend_lags": kpss_trend_lags,
+    "kpss_trend_critical_values": kpss_trend_cv,
     "tolerance": {
         "acf": 1e-6,
+        "ljung_box_q": 1e-6,
+        "ljung_box_p": 1e-4,
         "adf_statistic": 1e-4,
         "kpss_statistic": 1e-4,
     },

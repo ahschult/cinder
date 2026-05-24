@@ -8,10 +8,11 @@ used to validate `cinder` against Python's `statsmodels`, `arch`, and `astropy`.
 Fixtures must be generated once using the pinned Python environment:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # or .venv\Scripts\activate on Windows
-pip install -r tests/fixtures/scripts/requirements.txt
-python tests/fixtures/scripts/generate_phase0.py
+# Install uv if not present: curl -LsSf https://astral.sh/uv/install.sh | sh
+uv venv tests/fixtures/scripts/.venv --python 3.12
+uv pip install --python tests/fixtures/scripts/.venv/bin/python \
+  -r tests/fixtures/scripts/requirements.txt
+tests/fixtures/scripts/.venv/bin/python tests/fixtures/scripts/generate_phase0.py
 ```
 
 The pinned versions in `requirements.txt` are authoritative. Do not upgrade
