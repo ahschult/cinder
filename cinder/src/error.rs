@@ -50,7 +50,7 @@ pub enum CinderError {
 ///
 /// Warnings never prevent a result from being returned. They are stored in
 /// `result.warnings` and should be inspected by the caller.
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum CinderWarning {
     /// The series is short enough that results may be unreliable.
     ShortSeries { function: String, n: usize },
