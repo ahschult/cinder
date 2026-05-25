@@ -112,6 +112,18 @@ fn gammq_cf(a: f64, x: f64) -> f64 {
     (-x + a * x.ln() - gln).exp() * h
 }
 
+/// Standard normal CDF: `Φ(z) = P(Z ≤ z)`.
+///
+/// Uses `P(½, z²/2)` — the regularized lower incomplete gamma function, which equals
+/// `erf(z / √2)` — so no extra dependency is required.
+pub(crate) fn normal_cdf(z: f64) -> f64 {
+    if z == 0.0 {
+        return 0.5;
+    }
+    let p = gammp(0.5, z * z / 2.0);
+    if z > 0.0 { 0.5 * (1.0 + p) } else { 0.5 * (1.0 - p) }
+}
+
 /// Chi-square survival function: `P(χ² > stat | df)`.
 ///
 /// Returns the right-tail p-value for a chi-square statistic.
@@ -166,6 +178,34 @@ mod tests {
         // P(1, 1) = 1 - e^{-1} ≈ 0.6321
         let p = gammp(1.0, 1.0);
         assert!((p - (1.0 - (-1.0_f64).exp())).abs() < 1e-9, "got {p}");
+    }
+
+    // ── normal_cdf ───────────────────────────────────────────────────────────
+
+    #[test]
+    fn normal_cdf_zero() {
+        assert!((normal_cdf(0.0) - 0.5).abs() < 1e-15);
+    }
+
+    #[test]
+    fn normal_cdf_positive() {
+        // Φ(1.96) ≈ 0.975
+        assert!((normal_cdf(1.96) - 0.975).abs() < 1e-4);
+    }
+
+    #[test]
+    fn normal_cdf_negative() {
+        // Φ(-1.96) ≈ 0.025
+        assert!((normal_cdf(-1.96) - 0.025).abs() < 1e-4);
+    }
+
+    #[test]
+    fn normal_cdf_symmetry() {
+        // Φ(z) + Φ(-z) = 1
+        for z in [0.5, 1.0, 2.0, 3.0] {
+            let sum = normal_cdf(z) + normal_cdf(-z);
+            assert!((sum - 1.0).abs() < 1e-12, "z={z}: sum={sum}");
+        }
     }
 
     // ── chi_square_sf ────────────────────────────────────────────────────────
